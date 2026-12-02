@@ -19,12 +19,13 @@ WATER_IDS = [MAIN_TYPES[code][0] for code in (108, 109, 110, 112)] # Rivers, lak
 NODATA = 0
 
 
-def _add_colorbar(fig: Figure, ax: Axes, cmap: Colormap, norm: Normalize, label: str) -> None:
-    fig.colorbar(
+def _add_colorbar(fig: Figure, ax: Axes, cmap: Colormap, norm: Normalize, label: str, fontsize: float = 10) -> None:
+    cbar = fig.colorbar(
         ScalarMappable(norm=norm, cmap=cmap),
-        ax=ax, label=label,
-        location="bottom", shrink=.6, aspect=30, pad=.02
+        ax=ax, location="bottom", shrink=.6, aspect=30, pad=.02
     )
+    cbar.set_label(label, fontsize=fontsize)
+    cbar.ax.tick_params(labelsize=fontsize - 1)
 
 
 def _plot_land_mask(
@@ -82,7 +83,8 @@ def plot_link_maps(
     low_is_best: Sequence[bool] | None = None,
     panel_size: tuple[float, float] = (5, 5),
     allow_missing: bool = False,
-    background: tuple[np.ndarray, Affine] | None = None
+    background: tuple[np.ndarray, Affine] | None = None,
+    fontsize: float = 10
 ) -> Figure:
     """One map per column of 'data' (which holds edge_id), side by side, each with its own colorbar."""
     low_is_best = low_is_best or [False] * len(columns)
@@ -97,7 +99,7 @@ def plot_link_maps(
         norm = Normalize(values.min(), values.max())
         cmap = sequential_cmap(reverse=low) # Dark = best
         plot_link_values(ax, edges, values, title, cmap, norm, low, allow_missing=allow_missing)
-        _add_colorbar(fig, ax, cmap, norm, label)
+        _add_colorbar(fig, ax, cmap, norm, label, fontsize=fontsize)
     return fig
 
 
