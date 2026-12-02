@@ -40,7 +40,8 @@ def _panel_title(
     show_pixels: bool = True,
 ) -> str:
     """
-    Panel title: "Unit id (length[, pixels])", with an optional detail line below.
+    Panel title: "Unit id" with length and pixels on a second line, or "Unit id (length)" on one line
+    without pixels, followed by an optional detail line.
     With a symbol (e.g. "e" or "L"), length and pixels are written in notation: \ell(symbol) and |K(symbol)|.
     """
     length = f"{length_km * 1000:.0f} m" if length_km < 1 else f"{length_km:.1f} km"
@@ -50,7 +51,9 @@ def _panel_title(
         sizes = [f"{length}", f"{n_pixels:,} pixels"]
     if not show_pixels:
         sizes = sizes[:1]
-    first = f"{unit} {unit_id} ({', '.join(sizes)})"
+        first = f"{unit} {unit_id} ({', '.join(sizes)})"
+    else:
+        first = f"{unit} {unit_id}\n{', '.join(sizes)}"
     return f"{first}\n{detail}" if detail else first
 
 
@@ -193,7 +196,8 @@ def plot_landuse_grid(
     legend_rows = 1 if len(present) <= max_legend_cols else 2
 
     # Vertical sizes in inches
-    n_title_lines = 1 + (max((details[int(i)].count("\n") + 1 for i in ids), default=0) if details is not None else 0)
+    n_first_lines = 2 if show_pixels else 1 # "Unit id" and sizes are split over two lines when pixels are shown
+    n_title_lines = n_first_lines + (max((details[int(i)].count("\n") + 1 for i in ids), default=0) if details is not None else 0)
     title_pad = 4 # Points between title and map
     panel_title_h = (n_title_lines * fontsize * 1.2 + title_pad) / 72 # Points to inches
     map_size = col_width - col_gap
