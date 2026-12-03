@@ -1,11 +1,14 @@
 import math
 import pytest
+import numpy as np
+import pandas as pd
 
-from splendor.components.combine import get_component_bounds
+from splendor.components.combine import get_component_bounds, get_landuse_components
 
 MEASURES = ("shannon", "richness")
 POI_BOUNDS = (0, 3)
 ATTRACTIVENESS = {1: 0.0, 2: 0.25, 12: 1.0}
+ALTERNATIVES = {"alt": {1: 0.5, 2: 0.5, 12: 0.75}}
 
 
 def test_component_bounds_leave_out_excluded_types():
@@ -29,3 +32,20 @@ def test_component_bounds_invalid_excluded_type_error():
     """An excluded type outside 1..n_types should raise an error."""
     with pytest.raises(ValueError):
         get_component_bounds(MEASURES, 14, (15,), 0.1, POI_BOUNDS, ATTRACTIVENESS)
+
+
+def test_component_bounds_per_alternative_mapping():
+    """The main mapping keeps 'attractiveness', each alternative gets its own bounds under 'attractiveness_<name>'."""
+    bounds = get_component_bounds(MEASURES, 14, (13,), 0.1, POI_BOUNDS, ATTRACTIVENESS, ALTERNATIVES)
+    assert bounds["attractiveness"] == (0.0, 1.0)
+    assert bounds["attractiveness_alt"] == (0.5, 0.75)
+
+
+def test_landuse_components_column_per_mapping():
+    """One attractiveness column per mapping, each the share-weighted mean of its own values."""
+    shares = pd.DataFrame({"share_1": [1.0, 0.0], "share_2": [0.0, 0.5], "share_12": [0.0, 0.5]})
+    components = get_landuse_components(shares, ["shannon"], ATTRACTIVENESS, ALTERNATIVES)
+
+    assert list(components.columns) == ["diversity_shannon", "attractiveness", "attractiveness_alt"]
+    np.testing.assert_allclose(components["attractiveness"], [0.0, 0.625])
+    np.testing.assert_allclose(components["attractiveness_alt"], [0.5, 0.625])
