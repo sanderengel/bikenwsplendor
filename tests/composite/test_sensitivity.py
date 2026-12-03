@@ -157,3 +157,20 @@ def test_main_scores_no_combination_error(grid):
     """A specification that matches no combination should raise an error."""
     with pytest.raises(ValueError):
         get_main_scores(grid, MAIN | {"land_use_weight": 0.9}, "edge_id")
+
+
+def test_grid_alternative_mapping(components):
+    """Each mapping is a choice of its own: it doubles the combinations, and its scores use its own column."""
+    components = components.assign(attractiveness_alt=[1.0, 0.5, 0.0, 0.25])
+    bounds = BOUNDS | {"attractiveness_alt": (0, 1)}
+    grid = get_score_grid(
+        components, MEASURES, NORMALIZATIONS, AGGREGATIONS, WEIGHTS, bounds, P, 0.25,
+        mappings=("main", "alt"),
+    )
+    assert grid.groupby(COMBINATION_COLUMNS).ngroups == 2 * N_COMBINATIONS
+
+    combination = _combination(
+        grid, measure="shannon", attractiveness_mapping="alt", normalization="bounds", aggregation="mean",
+        land_use_weight=0.0, poi_weight=0.0, attractiveness_weight=1.0,
+    )
+    np.testing.assert_allclose(combination["score"], components["attractiveness_alt"])
