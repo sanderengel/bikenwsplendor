@@ -7,11 +7,13 @@ from typing import Sequence, Any
 
 from splendor.composite.normalize import normalize_all
 from splendor.composite.aggregate import aggregate
+from splendor.components.combine import MAIN_MAPPING, attractiveness_column
 
 WEIGHT_COLUMNS = ["land_use_weight", "poi_weight", "attractiveness_weight"]
-COMBINATION_COLUMNS = ["measure", "normalization", "aggregation"] + WEIGHT_COLUMNS
+COMBINATION_COLUMNS = ["measure", "attractiveness_mapping", "normalization", "aggregation"] + WEIGHT_COLUMNS
 CHOICE_COLUMNS = {
     "measure": ["measure"],
+    "attractiveness": ["attractiveness_mapping"],
     "normalization": ["normalization"],
     "aggregation": ["aggregation"],
     "weights": WEIGHT_COLUMNS,
@@ -59,13 +61,14 @@ def get_score_grid(
     p: float,
     geometric_floor: float,
     poi_column: str = "poi_diversity",
-    attractiveness_column: str = "attractiveness",
+    mappings: Sequence[str] = (MAIN_MAPPING,)
 ) -> pd.DataFrame:
     """
-    Score every unit under every combination of land use measure, normalization, aggregation and weights.
+    Score every unit under every combination of land use measure, attractiveness mapping,
+    normalization, aggregation and weights.
 
     'components' is indexed by the unit id (e.g. edge_id or loop_id) and holds one 'diversity_<measure>'
-    column per measure, the POI and the attractiveness column.
+    column per measure, he POI column, and one attractiveness column per mapping.
     'bounds' maps each component column to its (lo, hi). Each combination normalizes all components with the same method.
     'weights' holds (land use, POI, attractiveness) weight tuples.
 
@@ -77,12 +80,14 @@ def get_score_grid(
     if components.index.name is None:
         raise ValueError("components must be indexed by a named unit id")
     ids = components.index
-    columns = [*(f"diversity_{m}" for m in measures), poi_column, attractiveness_column]
+    columns = [*(f"diversity_{m}" for m in measures), poi_column, *(attractiveness_column(m) for m in mappings)]
     normalized = _normalize_components(components, columns, normalizations, bounds, p)
 
     frames = []
-    for measure, normalization, aggregation, component_weights in product(measures, normalizations, aggregations, weights):
-        component_columns = (f"diversity_{measure}", poi_column, attractiveness_column)
+    for measure, mapping, normalization, aggregation, component_weights in product(
+        measures, mappings, normalizations, aggregations, weights
+    ):
+        component_columns = (f"diversity_{measure}", poi_column, attractiveness_column(mapping))
         matrix = np.column_stack([normalized[c][normalization] for c in component_columns])
         floor = geometric_floor if aggregation == "geometric" else 0.0
 
@@ -90,7 +95,7 @@ def get_score_grid(
         if normalization == "zscore":
             score = _rescale_to_unit(score)
         
-        combination = dict(zip(COMBINATION_COLUMNS, (measure, normalization, aggregation, *component_weights)))
+        combination = dict(zip(COMBINATION_COLUMNS, (measure, mapping, normalization, aggregation, *component_weights)))
         frames.append(_score_frame(ids, combination, score))
 
     return pd.concat(frames, ignore_index=True)

@@ -26,10 +26,11 @@ from splendor.config import (
     COMPONENT_WEIGHTS,
     REFERENCE_WEIGHTS,
     ATTRACTIVENESS,
-    MAIN_SPECIFICATION
+    MAIN_SPECIFICATION,
+    ATTRACTIVENESS_ALTERNATIVES
 )
 from splendor.landuse.types import N_TYPES
-from splendor.components.combine import get_component_bounds
+from splendor.components.combine import MAIN_MAPPING, get_component_bounds
 from splendor.composite.sensitivity import (
     get_main_scores,
     get_score_grid,
@@ -53,7 +54,8 @@ assert len(score_components) == len(edges) == len(components), "edge ids of netw
 
 # Each component's theoretical bounds
 bounds = get_component_bounds(
-    DIVERSITY_MEASURES, N_TYPES, EXCLUDED_TYPES, RICHNESS_MIN_SHARE, POI_BOUNDS, ATTRACTIVENESS
+    DIVERSITY_MEASURES, N_TYPES, EXCLUDED_TYPES, RICHNESS_MIN_SHARE, POI_BOUNDS,
+    ATTRACTIVENESS, ATTRACTIVENESS_ALTERNATIVES
 )
 
 # Every combination including the single-component reference weights
@@ -66,6 +68,7 @@ grid = get_score_grid(
     bounds=bounds,
     p=NORMALIZATION_PERCENTILE,
     geometric_floor=GEOMETRIC_FLOOR,
+    mappings=(MAIN_MAPPING, *ATTRACTIVENESS_ALTERNATIVES)
 )
 
 splendor = get_main_scores(grid, MAIN_SPECIFICATION, ID_COLUMN)
