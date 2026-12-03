@@ -48,6 +48,13 @@ ATTRACTIVENESS = { # Land use type id to attractiveness, in 5 tiers (ids in src/
     1: 0.0, 14: 0.0,                         # Settlement, road/rail
 }
 
+ATTRACTIVENESS_ALTERNATIVES = { # Alternate mappings for the sensitivity analysis
+    # Judgment calls switched (lagoons, sparse veg. one tier down, settlement, road/rail with cropland)
+    "switched": ATTRACTIVENESS | {10: .75, 6: .5, 1: .25, 14: .25},
+    # Same order but top tiers further apart
+    "squared": {k: v**2 for k, v in ATTRACTIVENESS.items()},
+}
+
 COMPONENT_WEIGHTS = ( # Weights of (land use diversity, POI, attractiveness) in the score
     (0.5, 0.25, 0.25),
     (0.6, 0.2, 0.2),
@@ -63,6 +70,7 @@ REFERENCE_WEIGHTS = (
 
 MAIN_SPECIFICATION = {
     "measure": "shannon",
+    "attractiveness_mapping": "main",
     "normalization": "zscore",
     "aggregation": "mean",
     "land_use_weight": 0.5,
