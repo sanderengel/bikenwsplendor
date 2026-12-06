@@ -67,6 +67,12 @@ REFERENCE_WEIGHTS = (
     (0.0, 1.0, 0.0),
     (0.0, 0.0, 1.0)
 )
+EXTREME_WEIGHTS = (
+    # Out-of-assumptions weights, kept out of the rank summary
+    (0.5, 0.4, 0.1), # POI diversity more important
+    (0.5, 0.1, 0.4), # Landscape attractiveness more important
+    (0.2, 0.4, 0.4)  # Land use diversity not the most important
+)
 
 MAIN_SPECIFICATION = {
     "measure": "shannon",
