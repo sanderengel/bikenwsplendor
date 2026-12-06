@@ -17,7 +17,7 @@ EXCLUDED_TYPES = (13,) # 13 is UNCLASSIFIED (see src/splendor/landuse/types.py)
 DIVERSITY_MEASURES = (
     # See src/splendor/components/diversity.py for supported functions
     "shannon",
-    # "inverse_simpson", # Ranks almost identically to Shannon (see notebooks/exp/link_components.ipynb)
+    # "inverse_simpson", # Ranks almost identically to Shannon (see notebooks/components/link_components.ipynb)
     "richness"
 ) 
 RICHNESS_MIN_SHARE = .1
@@ -37,7 +37,7 @@ GEOMETRIC_FLOOR = 0.25 # Components are lifted to floor + (1 - floor) * x in the
 AGGREGATION_METHODS = (
     # See src/splendor/composite/aggregate.py
     "mean", 
-    # "geometric" # check, dropped as redundant (see src/notebooks/exp/link_components.ipynb)
+    # "geometric" # check, dropped as redundant (see notebooks/components/link_components.ipynb)
 )
 
 ATTRACTIVENESS = { # Land use type id to attractiveness, in 5 tiers (ids in src/splendor/landuse/types.py)
