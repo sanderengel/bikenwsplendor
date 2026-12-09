@@ -1,5 +1,7 @@
 # Modeling parameters
 
+from splendor.landuse.types import N_TYPES
+
 LOOP_NUMNODE_BOUND = 30 # Maximum number of nodes in a loop
 LOOP_LENGTH_BOUND = 40000 # Maximum total length of a loop in meters
 
@@ -20,7 +22,7 @@ DIVERSITY_MEASURES = (
     # "inverse_simpson", # Ranks almost identically to Shannon (see notebooks/components/link_components.ipynb)
     "richness"
 ) 
-RICHNESS_MIN_SHARE = .1
+RICHNESS_MIN_SHARE = 1 / (N_TYPES - len(EXCLUDED_TYPES)) # Equal share of the usable types so maximum richness means even land use
 
 NORMALIZATION_METHODS = (
     # See src/splendor/composite/normalize.py
